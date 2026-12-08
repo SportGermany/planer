@@ -117,7 +117,7 @@
     search: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><circle cx='11' cy='11' r='6.5'/><path d='M20 20l-4.2-4.2'/></svg>",
     design: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9'><circle cx='12' cy='12' r='8.5'/><path d='M12 3.5a8.5 8.5 0 0 0 0 17z' fill='currentColor'/></svg>"
   };
-  var COL = { planer: "#0a84ff", training: "#30d158", bibel: "#c79a5b" }, SUB = { planer: "Kalender, Aufgaben, Schule", training: "Training, Mobility, Atmung", bibel: "Elberfelder 1905" };
+  var COL = { planer: "#0a84ff", training: "#30d158", bibel: "#c79a5b" }, SUB = { planer: "Kalender, Aufgaben, Schule", training: "Training, Mobility, Atmung", bibel: "Grünewald-Bibel" };
   var btn, menu;
   function place() {}
   function row(m, icon, col, title, sub, right) { return "<button class='mr' data-m='" + m + "'><span class='mi' style='background:" + col + "'>" + icon + "</span><span class='mt'><b>" + title + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</span>" + (right || "") + "</button>"; }

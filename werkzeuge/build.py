@@ -5,7 +5,7 @@
 import re, os
 # Versionsnummer der ganzen App: steht in sw.js (Cache-Name), in jeder Seite (window.SGVersion) und an jeder Skriptdatei.
 # Bei jeder Veröffentlichung erhöhen – dann holt „Version aktualisieren“ die neue Fassung.
-VERSION=os.environ.get('SGV','6.3.1')
+VERSION=os.environ.get('SGV','6.3.2')
 # Datei-Stempel für die Adressen (?v=…): ändert sich mit dem Inhalt, auch ohne neue Versionsnummer – sonst zeigen Browser
 # und alte Offline-Speicher nach einem Vorschau-Upload weiter die alten Dateien (PLAN-EINZEL.md, Vorschau). App-Version bleibt VERSION.
 import hashlib, glob as _g
@@ -76,7 +76,7 @@ open(R+'training/js/csv-worker.js','w').write('/* Rechnet den Datei-Import (CSV,
   'importScripts(' + ', '.join("'"+x+'?v='+QV+"'" for x in parts) + ');\n' +
   'self.onmessage = function (ev) {\n  try { var r = self.WK.parseFitnessFile(ev.data.name, ev.data.text); self.postMessage({ ok: true, res: r }); }\n  catch (e) { self.postMessage({ ok: false, err: String(e) }); }\n};\n')
 # Service Worker: Version und vollständige Liste aller Dateien für den Offline-Speicher
-files=['./app/','./','./index.html','./schule/','./pause/','./training/','./training/mobility/','./training/atmung/','./training/bahnplan/','./bibel/','./bibel/elb1905.json','./wissen/',
+files=['./app/','./','./index.html','./schule/','./pause/','./training/','./training/mobility/','./training/atmung/','./training/bahnplan/','./bibel/','./bibel/kath.json','./wissen/',
   './manifest.json','./inter.woff2','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png','./apple-touch-icon.png','./favicon.png']
 for d,_,fs in sorted(os.walk(R)):
     if '/.git' in d or '/werkzeuge' in d: continue  # Werkzeugkoffer (auch die APK-Kopie) gehört nicht in den Offline-Speicher

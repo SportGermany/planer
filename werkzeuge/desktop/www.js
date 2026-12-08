@@ -2,7 +2,7 @@
 // (kein schlanker Planer – am PC ist alles in einem Programm). design.js bekommt window.SGDesktop (PC-Ansicht, Update über .deb) und die Programmversion.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(__dirname, 'www'), APP = path.join(OUT, 'planer');
-const SKIP = new Set(['werkzeuge', 'vorschau', 'kalender', '.git', '.github', 'node_modules', '.gitignore', '.nojekyll', 'CLAUDE.md', 'README.md']);
+const SKIP = new Set(['werkzeuge', 'vorschau', 'kalender', '.git', '.github', 'node_modules', '.gitignore', '.nojekyll', 'CLAUDE.md', 'README.md', 'elb1905.json']);   // elb1905.json: alte Elberfelder, nur Quelle
 const VER = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).version;
 fs.rmSync(OUT, { recursive: true, force: true });
 let n = 0, bytes = 0;

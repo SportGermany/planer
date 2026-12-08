@@ -36,7 +36,7 @@ planer/
     mobility/     Rodel-Mobility (Tagesblock A/B/C, Wettkampf, Übungen, Fortschritt)
     atmung/       Pulsplan: Atmung & HRV (Heute, Üben/HRV-Messung mit Polar H10, Woche, Verlauf, 12-Wochen-Plan)
     bahnplan/     Kurvenbuch für Rodelbahnen (Bahnen, Plan, Läufe, Druck)
-  bibel/          Elberfelder 1905 (elb1905.json), Leseplan, Favoriten, Notizen
+  bibel/          katholische Grünewald-Bibel, 73 Bücher (kath.json; elb1905.json = alte Elberfelder, nur Quelle), Leseplan, Favoriten, Notizen
   wissen/         Sportwissenschaft (Lehrbuch aus buch.md, Karteikarten, Quiz, Suche)
   sg/             gemeinsame Skripte, ERZEUGT von werkzeuge/build.py (nicht von Hand ändern!)
   */js/           Skripte der einzelnen Seiten (Quelle; von Hand änderbar)

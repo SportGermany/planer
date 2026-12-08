@@ -19,7 +19,7 @@
       "bibel",
       "sg"
     ],
-    "ver": "2.0.3",
+    "ver": "2.1.0",
     "probe": {
       "keys": {
         "zweiminutenbibel_v2": "{\"streak\":7}"

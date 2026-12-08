@@ -1,5 +1,6 @@
 /* =========================================================================
-   Bibeltext: vollständige Elberfelder Bibel 1905 (gemeinfrei) aus elb1905.json.
+   Bibeltext: katholische Grünewald-Bibel (Riessler/Storr, aus den Ursprachen, 73 Bücher) aus kath.json.
+   Bis Version 2.0.x: Elberfelder 1905 (elb1905.json) – Fortschritt wird beim ersten Start übernommen (migrate, v:4).
    Die Datei wird beim ersten Öffnen geladen und danach offline gespeichert.
    ========================================================================= */
 (function(){
@@ -7,7 +8,7 @@
 if(!window.SGIcon) window.SGIcon = () => "";
 const loadEl = document.getElementById("goBtn");
 if(loadEl){ loadEl.disabled = true; loadEl.textContent = "Bibel wird geladen …"; }
-fetch("elb1905.json").then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(startApp).catch(() => {
+fetch("kath.json").then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(startApp).catch(() => {
   if(loadEl){ loadEl.textContent = "Bibel konnte nicht geladen werden – bitte einmal mit Internet öffnen"; }
 });
 function startApp(BIBLE){
@@ -22,7 +23,7 @@ BIBLE.books.forEach((b, bi) => b[2].forEach((verses, ci) => {
 const CH_BY_REF = {};
 CHAPTERS.forEach(c => { CH_BY_REF[c.ref] = c; });
 /* Bekannte Kapitel („Höhepunkte“): die frühere Auswahl der App als eigener Leseplan */
-const HIGHLIGHTS = ["1. Mose 1", "1. Mose 3", "1. Mose 22", "2. Mose 20", "Psalm 1", "Psalm 8", "Psalm 23", "Psalm 91", "Psalm 100", "Psalm 121", "Psalm 139", "Jesaja 40", "Jona 1", "Jona 2", "Jona 3", "Jona 4", "Matthäus 5", "Matthäus 6", "Matthäus 7", "Matthäus 28", "Lukas 2", "Lukas 15", "Johannes 1", "Johannes 3", "Johannes 14", "Römer 8", "1. Korinther 13", "Offenbarung 21", "1. Mose 12", "2. Mose 3", "Psalm 27", "Psalm 46", "Psalm 103", "Sprüche 3", "Jesaja 53", "Klagelieder 3", "Lukas 1", "Lukas 10", "Apostelgeschichte 2", "Römer 12", "Galater 5", "Philipper 4", "Jakobus 1", "1. Johannes 4"];
+const HIGHLIGHTS = ["Genesis 1", "Genesis 3", "Genesis 22", "Exodus 20", "Psalm 1", "Psalm 8", "Psalm 23", "Psalm 91", "Psalm 100", "Psalm 121", "Psalm 139", "Jesaja 40", "Jona 1", "Jona 2", "Jona 3", "Jona 4", "Matthäus 5", "Matthäus 6", "Matthäus 7", "Matthäus 28", "Lukas 2", "Lukas 15", "Johannes 1", "Johannes 3", "Johannes 14", "Römer 8", "1. Korinther 13", "Offenbarung 21", "Genesis 12", "Exodus 3", "Psalm 27", "Psalm 46", "Psalm 103", "Sprichwörter 3", "Jesaja 53", "Klagelieder 3", "Lukas 1", "Lukas 10", "Apostelgeschichte 2", "Römer 12", "Galater 5", "Philipper 4", "Jakobus 1", "1. Johannes 4"];
 /* Abschnitts-Nummern der früheren App-Version (zum Übernehmen von Notizen und Gelesen-Markierungen) */
 const OLD_IDS = ["1. Mose 1,1–13", "1. Mose 1,14–24", "1. Mose 1,25–31", "1. Mose 3,1–10", "1. Mose 3,11–18", "1. Mose 3,19–24", "1. Mose 22,1–8", "1. Mose 22,9–18", "1. Mose 22,19", "2. Mose 20,1–14", "2. Mose 20,15–17", "Psalm 1,1–6", "Psalm 8,1–9", "Psalm 23,1–6", "Psalm 91,1–16", "Psalm 100,1–5", "Psalm 121,1–8", "Psalm 139,1–16", "Psalm 139,17–24", "Jesaja 40,1–11", "Jona 1,1–8", "Jona 1,9–16", "Jona 2,1–11", "Jona 3,1–10", "Jona 4,1–9", "Jona 4,10–11", "Matthäus 5,1–16", "Matthäus 5,17–28", "Matthäus 5,29–43", "Matthäus 5,44–48", "Matthäus 6,1–17", "Matthäus 6,18–33", "Matthäus 6,34", "Matthäus 7,1–12", "Matthäus 7,13–25", "Matthäus 7,26–29", "Matthäus 28,1–11", "Matthäus 28,12–20", "Lukas 2,1–14", "Lukas 2,15–20", "Lukas 15,11–21", "Lukas 15,22–32", "Johannes 1,1–14", "Johannes 3,1–13", "Johannes 3,14–25", "Johannes 3,26–36", "Johannes 14,1–11", "Johannes 14,12–14", "Römer 8,31–39", "1. Korinther 13,1–11", "1. Korinther 13,12–13", "Offenbarung 21,1–7", "1. Mose 12,1–9", "1. Mose 12,10–20", "2. Mose 3,1–9", "2. Mose 3,10–15", "Psalm 27,1–11", "Psalm 27,12–14", "Psalm 46,1–11", "Psalm 103,1–19", "Psalm 103,20–22", "Sprüche 3,1–12", "Jesaja 53,1–8", "Jesaja 53,9–12", "Klagelieder 3,19–33", "Lukas 1,26–38", "Lukas 10,25–34", "Lukas 10,35–37", "Apostelgeschichte 2,1–13", "Römer 12,1–13", "Galater 5,16–26", "Philipper 4,4–13", "Jakobus 1,19–27", "1. Johannes 4,7–17", "1. Johannes 4,18–21"];
 /* =========================================================================
@@ -94,7 +95,7 @@ function findVerse(chapterRef, num){
   if(!v) return null;
   return { chapterRef, num: v[0], text: v[1], test: ch.test };
 }
-const VOTD_POOL = [["Psalm 23", 1], ["Psalm 23", 4], ["Psalm 121", 2], ["Psalm 100", 5], ["Psalm 1", 1], ["Psalm 91", 1], ["Psalm 139", 14], ["Psalm 27", 1], ["Psalm 46", 1], ["Psalm 103", 8], ["Psalm 103", 12], ["Psalm 8", 4], ["Psalm 4", 8], ["Psalm 16", 11], ["Psalm 18", 2], ["Psalm 19", 14], ["Psalm 25", 4], ["Psalm 31", 15], ["Psalm 32", 8], ["Psalm 34", 8], ["Psalm 34", 18], ["Psalm 37", 4], ["Psalm 37", 5], ["Psalm 42", 11], ["Psalm 51", 10], ["Psalm 55", 22], ["Psalm 56", 3], ["Psalm 62", 1], ["Psalm 63", 1], ["Psalm 73", 26], ["Psalm 84", 11], ["Psalm 90", 12], ["Psalm 103", 2], ["Psalm 118", 24], ["Psalm 119", 105], ["Psalm 127", 1], ["Psalm 143", 8], ["Psalm 145", 18], ["Psalm 147", 3], ["Sprüche 3", 5], ["Sprüche 3", 6], ["Sprüche 4", 23], ["Sprüche 16", 3], ["Sprüche 16", 9], ["Sprüche 17", 17], ["Sprüche 18", 10], ["Prediger 3", 1], ["Prediger 3", 11], ["1. Mose 1", 1], ["1. Mose 1", 27], ["1. Mose 28", 15], ["2. Mose 14", 14], ["2. Mose 15", 2], ["4. Mose 6", 24], ["4. Mose 6", 25], ["4. Mose 6", 26], ["5. Mose 31", 6], ["5. Mose 31", 8], ["Josua 1", 9], ["1. Samuel 16", 7], ["Nehemia 8", 10], ["Hiob 19", 25], ["Jesaja 40", 8], ["Jesaja 40", 31], ["Jesaja 41", 10], ["Jesaja 43", 1], ["Jesaja 43", 2], ["Jesaja 53", 5], ["Jesaja 54", 10], ["Jesaja 55", 8], ["Jesaja 26", 3], ["Jeremia 29", 11], ["Jeremia 29", 13], ["Jeremia 31", 3], ["Klagelieder 3", 22], ["Klagelieder 3", 23], ["Micha 6", 8], ["Zephanja 3", 17], ["Habakuk 3", 18], ["Matthäus 5", 8], ["Matthäus 5", 9], ["Matthäus 5", 14], ["Matthäus 6", 33], ["Matthäus 6", 34], ["Matthäus 7", 7], ["Matthäus 11", 28], ["Matthäus 11", 29], ["Matthäus 28", 20], ["Markus 9", 23], ["Markus 10", 27], ["Lukas 1", 37], ["Lukas 6", 31], ["Lukas 12", 7], ["Johannes 1", 5], ["Johannes 3", 16], ["Johannes 8", 12], ["Johannes 10", 11], ["Johannes 11", 25], ["Johannes 14", 6], ["Johannes 14", 27], ["Johannes 15", 5], ["Johannes 15", 13], ["Johannes 16", 33], ["Apostelgeschichte 1", 8], ["Römer 5", 8], ["Römer 8", 28], ["Römer 8", 38], ["Römer 8", 39], ["Römer 12", 2], ["Römer 12", 12], ["Römer 12", 21], ["Römer 15", 13], ["1. Korinther 10", 13], ["1. Korinther 13", 4], ["1. Korinther 13", 7], ["1. Korinther 13", 13], ["1. Korinther 16", 14], ["2. Korinther 5", 17], ["2. Korinther 12", 9], ["Galater 5", 22], ["Galater 6", 9], ["Epheser 2", 8], ["Epheser 4", 32], ["Philipper 4", 4], ["Philipper 4", 6], ["Philipper 4", 7], ["Philipper 4", 13], ["Philipper 1", 6], ["Kolosser 3", 23], ["1. Thessalonicher 5", 16], ["1. Thessalonicher 5", 17], ["1. Thessalonicher 5", 18], ["2. Timotheus 1", 7], ["Hebräer 11", 1], ["Hebräer 12", 1], ["Hebräer 13", 5], ["Hebräer 13", 8], ["Jakobus 1", 5], ["Jakobus 1", 22], ["1. Petrus 5", 7], ["1. Johannes 1", 9], ["1. Johannes 4", 18], ["1. Johannes 4", 19], ["1. Johannes 4", 16], ["Offenbarung 21", 4], ["Offenbarung 3", 20]];
+const VOTD_POOL = [["Psalm 23", 1], ["Psalm 23", 4], ["Psalm 121", 2], ["Psalm 100", 5], ["Psalm 1", 1], ["Psalm 91", 1], ["Psalm 139", 14], ["Psalm 27", 1], ["Psalm 46", 1], ["Psalm 103", 8], ["Psalm 103", 12], ["Psalm 8", 4], ["Psalm 4", 8], ["Psalm 16", 11], ["Psalm 18", 2], ["Psalm 19", 14], ["Psalm 25", 4], ["Psalm 31", 15], ["Psalm 32", 8], ["Psalm 34", 8], ["Psalm 34", 18], ["Psalm 37", 4], ["Psalm 37", 5], ["Psalm 42", 11], ["Psalm 51", 10], ["Psalm 55", 22], ["Psalm 56", 3], ["Psalm 62", 1], ["Psalm 63", 1], ["Psalm 73", 26], ["Psalm 84", 11], ["Psalm 90", 12], ["Psalm 103", 2], ["Psalm 118", 24], ["Psalm 119", 105], ["Psalm 127", 1], ["Psalm 143", 8], ["Psalm 145", 18], ["Psalm 147", 3], ["Sprichwörter 3", 5], ["Sprichwörter 3", 6], ["Sprichwörter 4", 23], ["Sprichwörter 16", 3], ["Sprichwörter 16", 9], ["Sprichwörter 17", 17], ["Sprichwörter 18", 10], ["Kohelet 3", 1], ["Kohelet 3", 11], ["Genesis 1", 1], ["Genesis 1", 27], ["Genesis 28", 15], ["Exodus 14", 14], ["Exodus 15", 2], ["Numeri 6", 24], ["Numeri 6", 25], ["Numeri 6", 26], ["Deuteronomium 31", 6], ["Deuteronomium 31", 8], ["Josua 1", 9], ["1. Samuel 16", 7], ["Nehemia 8", 10], ["Ijob 19", 25], ["Jesaja 40", 8], ["Jesaja 40", 31], ["Jesaja 41", 10], ["Jesaja 43", 1], ["Jesaja 43", 2], ["Jesaja 53", 5], ["Jesaja 54", 10], ["Jesaja 55", 8], ["Jesaja 26", 3], ["Jeremia 29", 11], ["Jeremia 29", 13], ["Jeremia 31", 3], ["Klagelieder 3", 22], ["Klagelieder 3", 23], ["Micha 6", 8], ["Zefanja 3", 17], ["Habakuk 3", 18], ["Matthäus 5", 8], ["Matthäus 5", 9], ["Matthäus 5", 14], ["Matthäus 6", 33], ["Matthäus 6", 34], ["Matthäus 7", 7], ["Matthäus 11", 28], ["Matthäus 11", 29], ["Matthäus 28", 20], ["Markus 9", 23], ["Markus 10", 27], ["Lukas 1", 37], ["Lukas 6", 31], ["Lukas 12", 7], ["Johannes 1", 5], ["Johannes 3", 16], ["Johannes 8", 12], ["Johannes 10", 11], ["Johannes 11", 25], ["Johannes 14", 6], ["Johannes 14", 27], ["Johannes 15", 5], ["Johannes 15", 13], ["Johannes 16", 33], ["Apostelgeschichte 1", 8], ["Römer 5", 8], ["Römer 8", 28], ["Römer 8", 38], ["Römer 8", 39], ["Römer 12", 2], ["Römer 12", 12], ["Römer 12", 21], ["Römer 15", 13], ["1. Korinther 10", 13], ["1. Korinther 13", 4], ["1. Korinther 13", 7], ["1. Korinther 13", 13], ["1. Korinther 16", 14], ["2. Korinther 5", 17], ["2. Korinther 12", 9], ["Galater 5", 22], ["Galater 6", 9], ["Epheser 2", 8], ["Epheser 4", 32], ["Philipper 4", 4], ["Philipper 4", 6], ["Philipper 4", 7], ["Philipper 4", 13], ["Philipper 1", 6], ["Kolosser 3", 23], ["1. Thessalonicher 5", 16], ["1. Thessalonicher 5", 17], ["1. Thessalonicher 5", 18], ["2. Timotheus 1", 7], ["Hebräer 11", 1], ["Hebräer 12", 1], ["Hebräer 13", 5], ["Hebräer 13", 8], ["Jakobus 1", 5], ["Jakobus 1", 22], ["1. Petrus 5", 7], ["1. Johannes 1", 9], ["1. Johannes 4", 18], ["1. Johannes 4", 19], ["1. Johannes 4", 16], ["Offenbarung 21", 4], ["Offenbarung 3", 20]];
 function dayOfYear(d){
   const start = new Date(d.getFullYear(),0,0);
   return Math.floor((d - start) / 86400000);
@@ -129,7 +130,7 @@ function addDays(dateStr, n){
 function defaultState(){
   return {
     streak:0, totalDays:0, lastDate:null,
-    v:3, plan:"bibel", dailyGoal:1, todayDone:null,
+    v:4, plan:"bibel", dailyGoal:1, todayDone:null,
     filter:"ALL", readMode:"sequential",
     cursors:{},
     todayReadingRef: null,
@@ -162,33 +163,103 @@ function loadState(){
   }catch(e){}
   return defaultState();
 }
-/* Daten der früheren App-Version (44 Kapitel, Abschnitte als Nummern) auf die ganze Bibel übertragen */
+/* Buchnamen der Elberfelder (bis 2.0.x) → katholische Namen (Einheitsübersetzung) */
+const ALT_NAME = { "1. Mose": "Genesis", "2. Mose": "Exodus", "3. Mose": "Levitikus", "4. Mose": "Numeri", "5. Mose": "Deuteronomium", "Ruth": "Rut", "1. Chronika": "1. Chronik", "2. Chronika": "2. Chronik", "Esther": "Ester", "Hiob": "Ijob", "Sprüche": "Sprichwörter", "Prediger": "Kohelet", "Hohelied": "Hoheslied", "Hesekiel": "Ezechiel", "Zephanja": "Zefanja" };
+// „1. Mose 3“ → Kapitel der neuen Bibel (bei abweichender Verszählung: Vers auf das Kapitel begrenzt)
+function altKapitel(ref){
+  const m = /^(.*)\s(\d+)$/.exec(ref || ""); if(!m) return null;
+  return CH_BY_REF[(ALT_NAME[m[1]] || m[1]) + " " + m[2]] || null;
+}
+function altVers(ref, v){
+  const ch = altKapitel(ref); if(!ch) return null;
+  return { ch, v: Math.max(1, Math.min(v, ch.verses.length)) };
+}
+/* Abschnitts-ID der alten Fassung („1. Mose 1,1–13“) → Abschnitt der neuen Bibel mit dem Anfangsvers */
 function newIdForOldRef(ref){
   const m = /^(.*\s\d+),(\d+)/.exec(ref || "");
   if(!m) return null;
-  const c = findChunkContainingVerse(m[1], parseInt(m[2],10));
+  const x = altVers(m[1], parseInt(m[2],10));
+  const c = x && findChunkContainingVerse(x.ch.ref, x.v);
   return c ? c.id : null;
 }
-function migrate(st){
-  if(st.v >= 3) return st;
-  const conv = id => newIdForOldRef(OLD_IDS[parseInt(id,10)]);
-  const rc = {}; Object.keys(st.readChunks || {}).forEach(id => { const n = conv(id); if(n) rc[n] = true; }); st.readChunks = rc;
-  const notes = {}; Object.keys(st.notes || {}).forEach(id => { const n = conv(id); if(n) notes[n] = notes[n] ? notes[n] + "\n\n" + st.notes[id] : st.notes[id]; }); st.notes = notes;
-  st.history = (st.history || []).map(h => ({ id: conv(h.id), ts: h.ts })).filter(h => h.id);
-  st.todayReadingRef = newIdForOldRef(st.todayReadingRef);
-  // Fortschritt im bisherigen Leseplan bleibt unter „Höhepunkte“ erhalten
-  const oc = st.cursors || {}, cur = {};
-  ["ALL","AT","NT"].forEach(f => {
-    const oldPool = OLD_IDS.filter(r => f === "ALL" || (CH_BY_REF[r.split(",")[0]] || {}).test === f);
-    const pos = oc[f] || 0;
-    if(!pos) return;
-    const n = newIdForOldRef(oldPool[(pos-1) % oldPool.length]);
-    const np = planPool("hl", f), i = np.findIndex(x => x.id === n);
-    if(i >= 0) cur["hl:" + f] = i + 1;
+// gelesene Verse der alten Fassung → neue Abschnitte, die mindestens zur Hälfte davon abgedeckt sind
+function convReadSet(oldIds){
+  const verses = {};
+  oldIds.forEach(id => {
+    const m = /^(.*\s\d+),(\d+)(?:–(\d+))?$/.exec(id || ""); if(!m) return;
+    const ch = altKapitel(m[1]); if(!ch) return;
+    const a = +m[2], b = +(m[3] || m[2]), set = verses[ch.ref] = verses[ch.ref] || {};
+    for(let v = a; v <= b; v++) set[v] = 1;
   });
-  st.cursors = cur;
-  st.plan = "bibel";
-  st.v = 3;
+  const out = {};
+  Object.keys(verses).forEach(cr => (CHUNKS_BY_CH[cr] || []).forEach(r => {
+    const n = r.verses.filter(v => verses[cr][v[0]]).length;
+    if(n && n * 2 >= r.verses.length) out[r.id] = true;
+  }));
+  return out;
+}
+// Abschnitte der alten Fassung in Lese-Reihenfolge (aus kath.json „alt“: [Name, AT/NT, [[Verse, Wörter] je Abschnitt] je Kapitel])
+let ALT_LIST = null;
+function altList(){
+  if(ALT_LIST) return ALT_LIST;
+  ALT_LIST = [];
+  (BIBLE.alt || []).forEach(b => (b[2] || []).forEach((parts, ci) => {
+    let at = 1;
+    parts.forEach(p => { const s = at, e = at + p[0] - 1; at += p[0]; ALT_LIST.push({ id: b[0] + " " + (ci + 1) + "," + (s === e ? s : s + "–" + e), ch: b[0] + " " + (ci + 1), test: b[1] }); });
+  }));
+  return ALT_LIST;
+}
+const ALT_HL = HIGHLIGHTS.map(r => { const m = /^(.*)\s(\d+)$/.exec(r), back = Object.keys(ALT_NAME).find(k => ALT_NAME[k] === m[1]); return (back || m[1]) + " " + m[2]; });
+function migrate(st){
+  if(st.v >= 4) return st;
+  if(st.v < 3){
+    /* Daten der ersten App-Version (44 Kapitel, Abschnitte als Nummern) auf die ganze Bibel übertragen */
+    const conv = id => newIdForOldRef(OLD_IDS[parseInt(id,10)]);
+    const rc = {}; Object.keys(st.readChunks || {}).forEach(id => { const n = conv(id); if(n) rc[n] = true; }); st.readChunks = rc;
+    const notes = {}; Object.keys(st.notes || {}).forEach(id => { const n = conv(id); if(n) notes[n] = notes[n] ? notes[n] + "\n\n" + st.notes[id] : st.notes[id]; }); st.notes = notes;
+    st.history = (st.history || []).map(h => ({ id: conv(h.id), ts: h.ts })).filter(h => h.id);
+    st.todayReadingRef = newIdForOldRef(st.todayReadingRef);
+    // Fortschritt im bisherigen Leseplan bleibt unter „Höhepunkte“ erhalten
+    const oc = st.cursors || {}, cur = {};
+    ["ALL","AT","NT"].forEach(f => {
+      const oldPool = OLD_IDS.filter(r => { const ch = altKapitel(r.split(",")[0]); return f === "ALL" || (ch && ch.test === f); });
+      const pos = oc[f] || 0;
+      if(!pos) return;
+      const n = newIdForOldRef(oldPool[(pos-1) % oldPool.length]);
+      const np = planPool("hl", f), i = np.findIndex(x => x.id === n);
+      if(i >= 0) cur["hl:" + f] = i + 1;
+    });
+    st.cursors = cur;
+    st.plan = "bibel";
+  } else {
+    /* 2.0.x → 2.1: Elberfelder → Grünewald-Bibel. Gelesenes, Notizen, Verlauf, Favoriten, Markierungen,
+       Leseplan und Lese-Position werden auf die neuen Buchnamen und Abschnitte übertragen; Serie und Tage bleiben. */
+    st.readChunks = convReadSet(Object.keys(st.readChunks || {}));
+    const notes = {}; Object.keys(st.notes || {}).forEach(id => { const n = newIdForOldRef(id); if(n) notes[n] = notes[n] ? notes[n] + "\n\n" + st.notes[id] : st.notes[id]; }); st.notes = notes;
+    const hist = []; (st.history || []).forEach(h => { const id = newIdForOldRef(h.id); if(id && (!hist.length || hist[hist.length-1].id !== id)) hist.push({ id, ts: h.ts }); }); st.history = hist;
+    st.todayReadingRef = newIdForOldRef(st.todayReadingRef);
+    if(st.todayDone && st.todayDone.ids) st.todayDone.ids = st.todayDone.ids.map(newIdForOldRef).filter((x, i, a) => x && a.indexOf(x) === i);
+    if(st.lp && st.lp.read) st.lp.read = Object.fromEntries(Object.keys(convReadSet(Object.keys(st.lp.read))).map(k => [k, 1]));
+    ["favorites", "highlights"].forEach(k => {
+      const o = {}; Object.keys(st[k] || {}).forEach(key => {
+        const p = key.split("::"), x = altVers(p[0], parseInt(p[1],10));
+        if(x) o[verseKey(x.ch.ref, x.v)] = st[k][key];
+      }); st[k] = o;
+    });
+    const oc = st.cursors || {}, cur = {}, AL = altList();
+    Object.keys(oc).forEach(k => {
+      const [plan, f] = k.split(":"), pos = oc[k] || 0;
+      if(!pos || !f) return;
+      const oldPool = plan === "hl" ? ALT_HL.flatMap(c => AL.filter(r => r.ch === c)) : AL;
+      const op = f === "ALL" ? oldPool : oldPool.filter(r => r.test === f);
+      if(!op.length) return;
+      const n = newIdForOldRef(op[(pos-1) % op.length].id);
+      const i = planPool(plan, f).findIndex(x => x.id === n);
+      if(i >= 0) cur[k] = i + 1;
+    });
+    st.cursors = cur;
+  }
+  st.v = 4;
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); }catch(e){}
   return st;
 }
@@ -203,6 +274,13 @@ let highlightMode = false;
    ========================================================================= */
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+// Vers in „…“ setzen; offene/geschlossene Anführung aus dem Bibeltext (Rede über mehrere Verse) nicht doppeln
+function zitat(t){
+  const a = (t.match(/„/g) || []).length, z = (t.match(/“/g) || []).length;
+  if(z > a && t.endsWith("“")) t = t.slice(0, -1);
+  if(a > z && t.startsWith("„")) t = t.slice(1);
+  return "„" + t + "“";
 }
 function verseKey(chapterRef, num){ return chapterRef + "::" + num; }
 function showToast(msg){
@@ -376,7 +454,7 @@ function makePassageComponent(rootEl, isHeute){
   }
   function currentPlainText(){
     const r = current();
-    return `${r.ref} (Elberfelder 1905)\n\n` + r.verses.map(v=>`${v[0]} ${v[1]}`).join(" ");
+    return `${r.ref} (Grünewald-Bibel)\n\n` + r.verses.map(v=>`${v[0]} ${v[1]}`).join(" ");
   }
   function copyCurrent(){
     const text = currentPlainText();
@@ -504,10 +582,10 @@ document.getElementById("goalRow").addEventListener("click", (e) => {
 });
 function renderVerseOfDay(){
   const v = getVerseOfDay();
-  document.getElementById("votdText").textContent = "„" + v.text + "“";
+  document.getElementById("votdText").textContent = zitat(v.text);
   document.getElementById("votdRef").textContent = v.chapterRef + "," + v.num + " · " + (v.test==="AT"?"Altes Testament":"Neues Testament");
   // eigene Bibel-App: Vers des Tages als Widget auf dem Startbildschirm (sg/design.js)
-  if (window.SGWidget && window.top === window) SGWidget({ kopf: "Vers des Tages · " + v.chapterRef + "," + v.num, titel: "„" + v.text + "“", zeile: (state.streak ? "Serie " + state.streak + " · " : "") + "Antippen zum Weiterlesen", ziel: "lesen" });
+  if (window.SGWidget && window.top === window) SGWidget({ kopf: "Vers des Tages · " + v.chapterRef + "," + v.num, titel: zitat(v.text), zeile: (state.streak ? "Serie " + state.streak + " · " : "") + "Antippen zum Weiterlesen", ziel: "lesen" });
 }
 if (window.SGShortcuts && window.top === window) SGShortcuts([{ id: "lesen", titel: "Weiterlesen", ziel: "lesen" }, { id: "bibliothek", titel: "Bibliothek", ziel: "bibliothek" }, { id: "meine", titel: "Meine Bibel", ziel: "meinebibel" }]);
 document.getElementById("votdOpenBtn").addEventListener("click", () => {
@@ -624,7 +702,9 @@ function parseRef(q){
   const m = /^\s*(\d?\.?\s*[a-zäöüß]+)\.?\s*(\d+)(?:\s*[,:]\s*(\d+))?\s*$/i.exec(q);
   if(!m) return null;
   let key = norm(m[1]);
-  const ALIAS = { mt:"matthaeus", mk:"markus", lk:"lukas", apg:"apostelgeschichte", offb:"offenbarung", off:"offenbarung", hld:"hohelied", klgl:"klagelieder", ez:"hesekiel", obd:"obadja", mi:"micha", phlm:"philemon", gen:"1mose", ex:"2mose", lev:"3mose", num:"4mose", dtn:"5mose", ri:"richter", rt:"ruth", ijob:"hiob", sir:"" };
+  const ALIAS = { mt:"matthaeus", mk:"markus", lk:"lukas", apg:"apostelgeschichte", offb:"offenbarung", off:"offenbarung", hld:"hoheslied", hohelied:"hoheslied", klgl:"klagelieder", ez:"ezechiel", hes:"ezechiel", hesekiel:"ezechiel", obd:"obadja", mi:"micha", phlm:"philemon", ex:"exodus", ri:"richter", rt:"rut", ruth:"rut", hiob:"ijob", hi:"ijob", job:"ijob", sir:"jesussirach", sirach:"jesussirach", weish:"weisheit", jdt:"judit", tob:"tobit", bar:"baruch", makk:"makkabaeer", spr:"sprichwoerter", sprueche:"sprichwoerter", pred:"kohelet", prediger:"kohelet", koh:"kohelet", est:"ester", esther:"ester", zeph:"zefanja", zephanja:"zefanja", chronika:"chronik", ps:"psalm", psalmen:"psalm" };
+  const MOSE = ["genesis", "exodus", "levitikus", "numeri", "deuteronomium"];
+  if(/^[1-5]mose$/.test(key) || /^[1-5]mo$/.test(key)) key = MOSE[+key[0] - 1];
   const k2 = key.replace(/^\d/, ""), pre = key.slice(0, key.length - k2.length);
   if(ALIAS[k2]) key = pre + ALIAS[k2];
   const bk = BOOKS.find(b => norm(b.name).indexOf(key) === 0) || BOOKS.find(b => norm(b.label).indexOf(key) === 0);
@@ -879,7 +959,7 @@ tabButtons.forEach(b => {
 const LPLANS = [
   { id: "jahr", t: "Bibel in 1 Jahr", d: 365, f: () => READINGS },
   { id: "nt90", t: "Neues Testament in 90 Tagen", d: 90, f: () => READINGS.filter(r => r.test === "NT") },
-  { id: "pss", t: "Psalmen und Sprüche in 60 Tagen", d: 60, f: () => READINGS.filter(r => ["Psalm", "Sprüche"].includes(BOOKS[r.book].name)) },
+  { id: "pss", t: "Psalmen und Sprichwörter in 60 Tagen", d: 60, f: () => READINGS.filter(r => ["Psalm", "Sprichwörter"].includes(BOOKS[r.book].name)) },
   { id: "evang", t: "Evangelien in 30 Tagen", d: 30, f: () => READINGS.filter(r => ["Matthäus", "Markus", "Lukas", "Johannes"].includes(BOOKS[r.book].name)) }
 ];
 function lpInfo(){
@@ -951,8 +1031,12 @@ function bibleHash(){
   else if(h === "zufall"){ tab("meinebibel"); document.getElementById("randomVerseBtn").click(); }
   else if(["heute", "bibliothek", "meinebibel", "mehr"].indexOf(h) > -1) tab(h);
   else if(/^stelle=/.test(h)){
-    // Bibelstelle aus der Suche: stelle=<Buch>.<Kapitel>[.<Vers>] (Buch als Nummer 0–65) → Abschnitt mit diesem Vers öffnen
-    const p = decodeURIComponent(h.slice(7)).split("."), bk = BOOKS[+p[0]], ch = bk && bk.chapters[(+p[1] || 1) - 1];
+    // Bibelstelle aus der Suche: stelle=k<Buch>.<Kapitel>[.<Vers>] (Buch 0–72 in katholischer Reihenfolge) → Abschnitt mit diesem Vers öffnen;
+    // ältere Planer schicken stelle=<Buch 0–65> (Elberfelder-Reihenfolge) – über die Namensliste umrechnen
+    const p = decodeURIComponent(h.slice(7)).split(".");
+    let bi = /^k\d+$/.test(p[0]) ? +p[0].slice(1) : -1;
+    if(bi < 0){ const ab = (BIBLE.alt || [])[+p[0]]; bi = ab ? BOOKS.findIndex(b => b.name === (ALT_NAME[ab[0]] || ab[0])) : -1; }
+    const bk = BOOKS[bi], ch = bk && bk.chapters[(+p[1] || 1) - 1];
     if(!ch) return;
     const list = CHUNKS_BY_CH[ch.ref] || [], v = +p[2] || 1;
     const chunk = list.find(r => r.verses.some(x => x[0] === v)) || list[0];

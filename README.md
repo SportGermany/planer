@@ -23,7 +23,7 @@ Eine App für Kalender, Aufgaben, Notizen, Schule, Pause, Training, Mobility, At
   - `index.html` – Planer (Aufgaben, frühere Kalenderansicht)
   - `schule/`, `pause/` – Bereiche des Planers
   - `training/` – Training, darin `mobility/`, `atmung/`, `bahnplan/`
-  - `bibel/` – Elberfelder Bibel 1905 (`elb1905.json`)
+  - `bibel/` – katholische Grünewald-Bibel (`kath.json`, 73 Bücher; `elb1905.json` = frühere Elberfelder, nur noch als Quelle)
   - `wissen/` – Sportwissenschaft (Lehrbuch, Karteikarten, Quiz, Suche)
   - `sg/` – gemeinsame Teile aller Seiten (Design, Verbund mit Kalender/Aufgaben/Notizen/Sync, Training-Integration)
   - `js/` in jedem Ordner – die Skripte der jeweiligen Seite (als Dateien, damit der Browser sie schneller startet)

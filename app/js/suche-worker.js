@@ -1,11 +1,11 @@
 /* Suche im Hintergrund (Web Worker aus einer Datei – blob: ist per CSP gesperrt, siehe WISSEN.md).
  * Große Texte werden hier geladen und durchsucht, die Oberfläche bleibt flüssig:
- *   { id, art: "bibel", q } → { id, list: [[Buch-Nr, Kapitel, Vers, Buchname, Text], …] }   (bibel/elb1905.json, höchstens 60)
+ *   { id, art: "bibel", q } → { id, list: [[Buch-Nr, Kapitel, Vers, Buchname, Text], …] }   (bibel/kath.json, Buch-Nr 0–72, höchstens 60)
  *   { id, art: "wissen", q } → { id, list: [[Kapitel-ID, Block-ID, Kapitel, Text, Wert], …] } (wissen/js/buch.js, höchstens 40) */
 var BIB = null, BIBN = null, bibL = null, WI = null, wiL = null;
 function words(q) { return self.SGSuche.words(q); }
 function bibel(d) {
-  bibL = bibL || fetch("../../bibel/elb1905.json").then(function (r) { return r.json(); }).then(function (j) {
+  bibL = bibL || fetch("../../bibel/kath.json").then(function (r) { return r.json(); }).then(function (j) {
     BIB = j.books; BIBN = BIB.map(function (b) { return b[2].map(function (vs) { return vs.map(function (v) { return " " + self.SGSuche.norm(v) + " "; }); }); });
   });
   return bibL.then(function () {

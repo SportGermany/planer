@@ -4,14 +4,16 @@ const fs = require('fs');
 const U = 'http://localhost:8765/planer/', APP = U + 'app/';
 const SEED = fs.readFileSync(__dirname + '/seed.js', 'utf8');
 const ONLY = process.argv[2] || '';
-const VER = '6.3.1';
+const VER = '6.3.2';
 const results = [];
 const PAGES = ['', 'schule/', 'pause/', 'training/', 'training/mobility/', 'training/atmung/', 'training/bahnplan/', 'bibel/', 'wissen/'];
 const PHONE = { viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 };
 const TAB = { viewport: { width: 1280, height: 800 }, hasTouch: true, deviceScaleFactor: 1 };
 let browser;
 async function ctxFor(opt, seed = true) {
-  const c = await browser.newContext(opt || PHONE);
+  // clock: feste Uhrzeit VOR den Beispieldaten setzen – sonst legt seed.js Prüfungen/Aufgaben relativ zum echten Datum an
+  const { clock, ...o } = opt || PHONE, c = await browser.newContext(o);
+  if (clock) await c.clock.install({ time: new Date(clock) });
   if (seed) await c.addInitScript(SEED);
   await c.addInitScript(() => { try { localStorage.setItem('sg-update-check', String(Date.now())); } catch (e) {} });
   // Hinweis „Zeit für die Wochenplanung“ kommt nur Sa/So abends und liegt dann über Knöpfen – Tests unabhängig vom Wochentag halten
@@ -358,9 +360,8 @@ async function open(p, hash) { await p.goto(APP + hash); await wait(p, 2200); }
       { id: 'hL1', subject: sub.id, text: 'Lernen: Kapitel 1–3', due: d(1), kind: 'lernen', done: false, planFor: 'eX' }, { id: 'hL2', subject: sub.id, text: 'Lernen: Probetest', due: d(2), kind: 'lernen', done: false, planFor: 'eX' }]);
     localStorage.setItem(k, JSON.stringify(db)); };
   await test('P4 Schultag: nächste Stunde oben, Stundenplan, offene Aufgaben, Prüfung mit Countdown, Rest zugeklappt', async () => {
-    const c = await ctxFor(Object.assign({ timezoneId: 'Europe/Berlin' }, SMALL)), p = await c.newPage(), e = watch(p);
+    const c = await ctxFor(Object.assign({ timezoneId: 'Europe/Berlin', clock: '2026-10-20T09:40:00+02:00' }, SMALL)), p = await c.newPage(), e = watch(p);
     await c.addInitScript(SCHUL_EXTRA);
-    await p.clock.install({ time: new Date('2026-10-20T09:40:00+02:00') });
     await open(p, '#schule/heute'); let f = schFrame(p);
     const r = await f.evaluate(() => { const y = s => { const el = document.querySelector(s); return el ? el.getBoundingClientRect().top : -1; };
       return { now: (document.querySelector('.nowcard') || {}).textContent || '', nowY: y('.nowcard'), lesY: y('.card.lessons'), hwY: y('.stack .hw'), exY: y('.card.next'), more: !!document.querySelector('details.more-today:not([open])'),
@@ -398,8 +399,8 @@ async function open(p, hash) { await p.goto(APP + hash); await wait(p, 2200); }
     assert(!e.length, e.join(' | ')); await c.close();
   });
   await test('P4 Prüfbefunde Phase 4: Wochentag, Stunden ohne Zeit, krank, Lernzeit-Pfad, „Alle →“, Plus in Prüfungen, keine Doppel, Handy ohne Lernblöcke', async () => {
-    const bad = [], mk = async (time, extra) => { const c = await ctxFor(Object.assign({ timezoneId: 'Europe/Berlin' }, SMALL)); await c.addInitScript(SCHUL_EXTRA); if (extra) await c.addInitScript(extra);
-      const p = await c.newPage(); await p.clock.install({ time: new Date(time) }); return { c, p, e: watch(p) }; };
+    const bad = [], mk = async (time, extra) => { const c = await ctxFor(Object.assign({ timezoneId: 'Europe/Berlin', clock: time }, SMALL)); await c.addInitScript(SCHUL_EXTRA); if (extra) await c.addInitScript(extra);
+      const p = await c.newPage(); return { c, p, e: watch(p) }; };
     // Samstag: „Montag, 26.10.“ (nicht „Montag, Mo 26.10.“)
     let { c, p, e } = await mk('2026-10-24T10:00:00+02:00'); await open(p, '#schule/heute');
     let t = await schFrame(p).textContent('.nowcard').catch(() => '');
@@ -612,7 +613,7 @@ async function open(p, hash) { await p.goto(APP + hash); await wait(p, 2200); }
     if (await p.evaluate(() => (document.querySelector('#dayplan header') || {}).textContent || '').then(t => !/24\./.test(t))) bad.push('@24.12. springt nicht');
     await sxOpen(p); await sxType(p, 'Joh 3,16'); await p.keyboard.press('Enter'); await wait(p, 5000);
     const bib = await (async () => { const f = frameOf(p, 'bibel/'); return f ? f.evaluate(() => { const o = document.querySelector('#passageOverlay.show'); return o ? o.textContent : ''; }) : ''; })();
-    if (!/also hat Gott die Welt geliebt/i.test(bib)) bad.push('Bibelstelle öffnet nicht: ' + bib.slice(0, 80));
+    if (!/(also|so sehr) hat Gott die Welt geliebt/i.test(bib)) bad.push('Bibelstelle öffnet nicht: ' + bib.slice(0, 80));
     assert(!bad.length, bad.join(' || '));
     assert(!e.length, e.join(' | ')); await c.close();
   });

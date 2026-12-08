@@ -1654,6 +1654,7 @@
   /* ---------- Mehr: nach Zweck geordnet, jede Zeile zeigt ihren Zustand ----------
    * Jeder Punkt hat genau einen Hauptort; Verknüpfungen (↗) springen dorthin. */
   var WHATSNEW = [
+    ["6.3.2", ["Bibel: katholische Grünewald-Bibel mit allen 73 Büchern (Tobit, Judit, Makkabäer, Weisheit, Sirach, Baruch) statt Elberfelder – dein Fortschritt bleibt", "Suche: Bibelstellen mit katholischen Namen und Abkürzungen (Gen, Ijob, Koh, Sir, Weish …), alte Namen wie „1. Mose“ gehen weiter"]],
     ["6.3.1", ["PC: Fenster (Sicherung, Einstellungen, Neu …) erscheinen mittig statt von unten, Esc schließt sie", "PC: Schule im Planer mittig und nicht mehr bis an den Rand", "PC: schmale Bildlaufleisten, Tastenkürzel wirken auch nach dem Wechsel aus einem Bereich"]],
     ["6.3.0", ["Neu: Planer für Ubuntu (PC-Programm, .deb) – alles in einem Fenster, mit Cloud-Abgleich zum Handy",
       "Am PC und in breiten Fenstern: drei Spalten – Heute links, großer Kalender (Monat/Woche) in der Mitte, Aufgaben rechts",
@@ -2114,7 +2115,7 @@
   }
   function sxBibel(q, done) {
     sxWorker("bibel", q, function (list) {
-      done(list.map(function (x) { return { kind: "bibel", t: x[3] + " " + x[1] + "," + x[2], x: x[4], st: x[4].slice(0, 110), key: "bv:" + x[0] + "." + x[1] + "." + x[2], run: function () { openUrl("bibel/#stelle=" + x[0] + "." + x[1] + "." + x[2]); } }; }));
+      done(list.map(function (x) { return { kind: "bibel", t: x[3] + " " + x[1] + "," + x[2], x: x[4], st: x[4].slice(0, 110), key: "bv:" + x[0] + "." + x[1] + "." + x[2], run: function () { openUrl("bibel/#stelle=k" + x[0] + "." + x[1] + "." + x[2]); } }; }));
     });
   }
   function sxWissen(q, done) {
@@ -2211,7 +2212,7 @@
     } else {
       // Bibelstelle („Joh 3,16“) zuerst
       var br = window.SGBibelstelle && window.SGBibelstelle.parse(q);
-      if (br) list.push({ kind: "bibel", t: br.ref, st: "Bibelstelle öffnen", ic: "book", key: "br:" + br.ref, sc: 1000, run: function () { openUrl("bibel/#stelle=" + br.b + "." + br.c + (br.v ? "." + br.v : "")); } });
+      if (br) list.push({ kind: "bibel", t: br.ref, st: "Bibelstelle öffnen", ic: "book", key: "br:" + br.ref, sc: 1000, run: function () { openUrl("bibel/#stelle=k" + br.b + "." + br.c + (br.v ? "." + br.v : "")); } });
       // eine erkannte Bibelstelle („Römer 8:28“) ist kein Termin
       quick = br ? null : sxQuick(q);
       qprev.innerHTML = quick ? quickHTML(quick) : ""; sx.quick = quick;

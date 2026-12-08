@@ -20,7 +20,7 @@
       sections: [["Heute", "#brief"], ["Kalender", "#cal"], ["Aufgaben", "#tasks"], ["Schule", "#schule"], ["Pause", "#pause"]], owns: ["lernplan", "denkpause"] },
     { id: "training", name: "Training", cal: "Training", path: "training", color: "#4fc18a", info: "Training, Mobility, Atmung und HRV",
       sections: [["Heute", ""], ["Mobility", "#mobility"], ["Atmung", "#atmung"], ["Bahnplan", "#bahnplan"]], owns: ["training", "rodeln", "puls", "bahnplan"] },
-    { id: "bibel", name: "Bibel", cal: "Bibel", path: "bibel", color: "#c9a27a", info: "Ganze Elberfelder Bibel", sections: [], owns: ["bibel"] }
+    { id: "bibel", name: "Bibel", cal: "Bibel", path: "bibel", color: "#c9a27a", info: "Ganze katholische Bibel", sections: [], owns: ["bibel"] }
   ];
   // Eingebettete Module: gehören zu einer App, haben selbst keinen Knopf und keinen eigenen Sync
   var MODULES = [
@@ -2161,7 +2161,7 @@
       return "<button class='mr' data-m='" + act + "'><span class='mi' style='background:" + col + "'>" + icon + "</span><span class='mt'><b>" + esc(title) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>" + (right || "") + "</button>";
     };
     var h = "<div class='mg'>" + APPS.map(function (a) {
-      return row("app:" + a.id, APPICON[a.id], APPCOL[a.id] || a.color, a.name, a.id === "planer" ? "Kalender, Aufgaben, Schule" : a.id === "training" ? "Training, Mobility, Atmung" : "Elberfelder 1905", a.id === ME.id ? "<span class='ck'>✓</span>" : "");
+      return row("app:" + a.id, APPICON[a.id], APPCOL[a.id] || a.color, a.name, a.id === "planer" ? "Kalender, Aufgaben, Schule" : a.id === "training" ? "Training, Mobility, Atmung" : "Grünewald-Bibel", a.id === ME.id ? "<span class='ck'>✓</span>" : "");
     }).join("") + "</div><div class='mg'>" + row("search", APPICON.search, "#636366", "Suchen und Befehle", "", "<kbd>Strg K</kbd>");
     if (wpCfg().on) h += row("week", APPICON.week, "#ff9f0a", "Woche planen", "");
     h += row("design", APPICON.design, "#5e5ce6", "Design", window.SGTheme ? window.SGTheme.current().name : "");
