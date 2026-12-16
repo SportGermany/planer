@@ -731,7 +731,7 @@ function homeHTML() {
   }
   // Aufgaben
   // alle offenen Aufgaben, Überfälliges zuerst, ohne Datum zuletzt
-  const due = db.homework.filter(x => !x.done).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1);
+  const due = db.homework.filter(x => !x.done && !isPend(x)).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1);
   if (due.length) h += `<div class="sec">Offene Aufgaben <span class="cnt">${due.length}</span><button class="more" data-a="tab" data-v="aufgaben">Alle →</button></div><div class="stack">${due.slice(0, 5).map(hwItem).join('')}</div>`;
   h += qa;
   h += `</div><div class="col-r">`;
@@ -741,6 +741,7 @@ function homeHTML() {
     h += `<div class="sec">Nächste Prüfungen <span class="cnt">${exams.length}</span></div><div class="stack">${exams.slice(0, 3).map(nextExamCard).join('')}</div>`;
     if (exams.length > 3) h += `<button class="linkbtn" data-a="kalList">Alle ${exams.length} Prüfungen ansehen →</button>`;
   }
+  h += pendSection(false);
   const busy = busyWeeks();
   if (busy.length) more += `<div class="sec">Stressige Wochen</div><div class="stack">${busy.map(w => {
     const rest = w.list.length - w.big;
@@ -986,14 +987,14 @@ function aufgabenHTML() {
   const t = todayStr();
   if (ui.auf === 'pruef') {
     const ex = allEvents().filter(e => isExam(e) && e.date >= t).sort(sortEv);
-    return ex.length ? `<div class="stack">${ex.map(nextExamCard).join('')}</div><button class="linkbtn" data-a="kalList">Alle Termine im Kalender →</button>`
-      : `<div class="empty">Keine Prüfungen eingetragen.<br><br><button class="btn" data-a="add">Prüfung eintragen</button></div>`;
+    return (ex.length ? `<div class="stack">${ex.map(nextExamCard).join('')}</div><button class="linkbtn" data-a="kalList">Alle Termine im Kalender →</button>`
+      : `<div class="empty">Keine Prüfungen mit Datum.<br><br><button class="btn" data-a="add">Prüfung eintragen</button></div>`) + pendSection(true);
   }
   if (ui.auf === 'erledigt') {
     const list = db.homework.filter(h => h.done).sort((a, b) => (b.u || 0) - (a.u || 0));
     return list.length ? `<div class="stack">${list.slice(0, 80).map(hwItem).join('')}</div>${list.length > 80 ? '<p class="small muted">Nur die letzten 80 werden angezeigt.</p>' : ''}` : `<div class="empty">Noch nichts erledigt.</div>`;
   }
-  const open = db.homework.filter(h => !h.done).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1);
+  const open = db.homework.filter(h => !h.done && !isPend(h)).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1);
   if (!open.length) return KK + `<div class="empty">Alles erledigt! 🎉<br><br><button class="btn" data-a="newHw">Aufgabe eintragen</button></div>`;
   const groups = [['Überfällig', h => h.due && h.due < t], ['Heute', h => h.due === t], ['Morgen', h => h.due === addDays(t, 1)],
     ['Diese Woche', h => h.due && h.due > addDays(t, 1) && h.due <= addDays(mondayOf(t), 6)], ['Später', h => h.due && h.due > addDays(mondayOf(t), 6)], ['Ohne Datum', h => !h.due]];
@@ -1552,11 +1553,11 @@ function parseQuick(text, o = {}) {
 }
 
 // ---------- Termin-Formular ----------
-function openForm(e, presetDate, presetType) {
+function openForm(e, presetDate, presetType, noDate) {
   const t = todayStr();
   formState = e ? { ...e } : {
-    id: uid(), type: presetType || 'sa', subject: '', date: presetDate || (ui.view === 'kalender' && (ui.kal === 'monat' || ui.kal === 'tag') ? ui.cursor : t),
-    end: '', time: '', title: '', notes: '', prep: db.settings.prepDays, done: false,
+    id: uid(), type: presetType || 'sa', subject: '', date: noDate ? '' : presetDate || (ui.view === 'kalender' && (ui.kal === 'monat' || ui.kal === 'tag') ? ui.cursor : t),
+    end: '', time: '', title: '', notes: '', prep: db.settings.prepDays, done: false, nodate: !!noDate,
   };
   formState._new = !e;
   openSheet(formHTML(), 'form');
@@ -1564,7 +1565,7 @@ function openForm(e, presetDate, presetType) {
 }
 function formHTML() {
   const f = formState;
-  return sheetHead(f._new ? 'Neuer Termin' : 'Termin bearbeiten') +
+  return sheetHead(f.nodate && isExam(f) ? (f._pendingId ? 'Prüfung · Datum offen' : 'Prüfung vormerken') : f._pendingId ? 'Datum eintragen' : f._new ? 'Neuer Termin' : 'Termin bearbeiten') +
     (f._new ? `<div class="quick"><input class="inp" id="qa" data-f="qa" placeholder="Schnell eintippen …" autocomplete="off" enterkeyhint="done" aria-label="Schnelleingabe">
       <div class="qa-hint">z. B. „Mathe SA Do“, „Ex Englisch morgen“, „KA Physik 14.10.“</div><div class="qa-prev" id="qaPrev"></div></div>` : '') +
     `<div id="ff">${formFieldsHTML()}</div>`;
@@ -1574,6 +1575,14 @@ function formFieldsHTML() {
   let h = `<label class="fl">Art</label><div class="wrap">${USER_TYPES.map(k => `<button class="tchip${f.type === k ? ' on' : ''}" style="--c:${TYPES[k].color}" data-a="ftype" data-v="${k}">${TYPES[k].label}</button>`).join('')}</div>`;
   h += `<label class="fl">Fach</label>${subjChips(f.subject)}`;
   h += `<label class="fl">Titel <span style="font-weight:500">(optional)</span></label><input class="inp" data-f="title" value="${esc(f.title)}" placeholder="${esc(autoTitle(f) || 'Titel')}">`;
+  // Prüfung ohne Datum vormerken („muss ich noch schreiben, Termin steht nicht fest“) – gespeichert als offene Aufgabe mit pending
+  if (ty.exam && f.type !== 'ap') h += `<label class="switch"><span>Datum steht noch nicht fest<small>vormerken – Datum später eintragen</small></span><input type="checkbox" class="tgl" data-f="nodate"${f.nodate ? ' checked' : ''}></label>`;
+  if (ty.exam && f.nodate) {
+    h += `<label class="fl">Lernstoff / Themen <span style="font-weight:500">(optional)</span></label><textarea class="inp" data-f="notes" placeholder="z. B. Buch S. 34–52, was ungefähr drankommt">${esc(f.notes)}</textarea>`;
+    h += `<div class="fwarn" id="fwarn"></div>`;
+    if (!f._new || f._pendingId) h += `<div class="actions"><button class="btn danger" data-a="pendDel">Löschen</button></div>`;
+    return h + `<button class="btn wide" data-a="save">Vormerken</button>`;
+  }
   h += `<div class="row2"><div><label class="fl">Datum</label><input type="date" class="inp" data-f="date" value="${f.date}"></div><div><label class="fl">Uhrzeit</label><input type="time" class="inp" data-f="time" value="${f.time || ''}"></div></div>`;
   if (f.subject && ty.exam) { const nl = nextLessonDate(f.subject, addDays(f.date, -1)); if (nl && nl !== f.date && db.timetable.length) h += `<div class="small muted" style="margin-top:6px">Laut Stundenplan hast du ${esc(subj(f.subject).name)} am ${fmtShort(nl)}. <button class="link" style="min-width:0;padding:0" data-a="useLessonDate" data-v="${nl}">Übernehmen</button></div>`; }
   h += `<label class="switch"><span>Mehrtägig (z. B. Klassenfahrt)</span><input type="checkbox" class="tgl" data-f="multi"${f.end ? ' checked' : ''}></label>`;
@@ -1623,14 +1632,51 @@ function renderQaPreview(r, el = $('#qaPrev')) {
 }
 function saveForm() {
   const f = formState; if (!f) return;
+  if (f.nodate && isExam(f)) return savePending(f);
   if (!f.date) { toast('Bitte ein Datum wählen'); return; }
   const isNew = f._new;
   const clean = { id: f.id, type: f.type, subject: f.subject || '', date: f.date, end: f.end && f.end > f.date ? f.end : '', time: f.time || '', title: (f.title || '').trim(), notes: (f.notes || '').trim(), prep: +f.prep || 0, done: !!f.done };
   upsert('events', clean);
+  if (f._pendingId) removeItem('homework', f._pendingId);   // vorgemerkte Prüfung hat jetzt ein Datum
   save(); sheetReturn = null; closeSheet();
   if (ui.view === 'kalender') ui.cursor = clean.date;
   render();
   toast(isNew ? `Eingetragen: ${evTitle(clean)} · ${fmtShort(clean.date)}` : 'Gespeichert');
+}
+/* ---------- Prüfungen ohne Datum ----------
+   Liegen als offene Aufgabe in homework: { kind: 'sonst', pending: <Prüfungsart>, text: Titel, notes, subject }.
+   So bleiben sie auch auf älteren Geräten/im Cloud-Abgleich erhalten (dort als „Sonstiges“ ohne Datum). */
+const isPend = h => !!(h && h.pending);
+const pendingExams = () => db.homework.filter(h => isPend(h) && !h.done).sort((a, b) => (a.given || '') < (b.given || '') ? -1 : 1);
+function pendTitle(h) { const s = subj(h.subject), ty = TYPES[h.pending] || TYPES.sa; return h.text || [ty.label, s.name].filter(Boolean).join(' '); }
+function savePending(f) {
+  if (!f.subject && !(f.title || '').trim()) { toast('Bitte ein Fach wählen'); return; }
+  const id = f._pendingId || 'h' + uid(), old = db.homework.find(x => x.id === id) || {};
+  const it = { ...old, id, kind: 'sonst', pending: f.type, subject: f.subject || '', text: (f.title || '').trim() || [TYPES[f.type].label, subj(f.subject).name].filter(Boolean).join(' '), notes: (f.notes || '').trim(), due: '', given: old.given || todayStr(), done: false };
+  upsert('homework', it);
+  if (db.events.some(x => x.id === f.id)) removeItem('events', f.id);   // Termin wurde abgesagt/verschoben – Datum wieder offen
+  save(); sheetReturn = null; closeSheet(); render();
+  toast(f._pendingId ? 'Gespeichert' : 'Vorgemerkt: ' + it.text + ' · Datum offen');
+}
+function openPending(h, withDate) {
+  formState = { id: uid(), type: TYPES[h.pending] ? h.pending : 'sa', subject: h.subject || '', date: withDate ? todayStr() : '', end: '', time: '', title: h.text && h.text !== pendTitle({ ...h, text: '' }) ? h.text : '', notes: h.notes || '', prep: db.settings.prepDays, done: false, nodate: !withDate, _pendingId: h.id, _new: true };
+  openSheet(formHTML(), 'form');
+}
+function pendItem(h) {
+  const s = subj(h.subject), ty = TYPES[h.pending] || TYPES.sa;
+  return `<div class="card next pend" role="button" tabindex="0" data-a="pendOpen" data-v="${h.id}" style="--c:${ty.color};border-left:4px solid ${ty.color}">
+    <div class="nc-count"><b>?</b><span>Datum offen</span></div>
+    <div class="nc-body"><div class="nc-t"><span class="pill" style="--c:${ty.color}">${ty.short}</span><span class="t">${esc(pendTitle(h))}</span></div>
+    <div class="nc-d">${s.name ? esc(s.name) + ' · ' : ''}noch zu schreiben${h.given ? ' · vorgemerkt ' + fmtShort(h.given) : ''}</div>
+    ${h.notes ? `<div class="nc-notes">${esc(h.notes)}</div>` : ''}<span class="tag btnlike" data-a="pendDate" data-v="${h.id}">📅 Datum eintragen</span>${h.subject ? `<span class="tag btnlike" data-a="timerFor" data-v="${h.subject}">▶ Lernzeit</span>` : ''}</div>
+    <button class="chk" data-a="pendDone" data-v="${h.id}" aria-label="Geschrieben – aus der Liste nehmen">${ICON.check}</button>
+  </div>`;
+}
+function pendSection(withAdd) {
+  const list = pendingExams();
+  if (!list.length && !withAdd) return '';
+  return (list.length ? `<div class="sec">Noch zu schreiben · Datum offen <span class="cnt">${list.length}</span></div><div class="stack">${list.map(pendItem).join('')}</div>` : '') +
+    (withAdd ? `<button class="addline" data-a="pendNew">${ICON.plus} Prüfung ohne Datum vormerken</button>` : '');
 }
 function deleteEv(id) {
   const x = removeItem('events', id); if (!x) { closeSheet(); return; }
@@ -1717,7 +1763,9 @@ function openSubject(id) {
   if (next.length) h += `<div class="sec">Kommende Prüfungen</div><div class="stack">${next.slice(0, 4).map(e => evCard(e, { showDate: true })).join('')}</div>`;
   const sdocs = db.docs.filter(d => d.subject === id).sort((a, b) => (b.u || 0) - (a.u || 0));
   if (sdocs.length) h += `<div class="sec">Dateien & Arbeitsblätter <span class="cnt">${sdocs.length}</span></div><div class="stack">${sdocs.slice(0, 6).map(d => docRow(d, { noSubj: true })).join('')}</div>${sdocs.length > 6 ? `<button class="linkbtn" data-a="docsForSubj" data-v="${id}">Alle ${sdocs.length} in der Ablage →</button>` : ''}`;
-  const openHwList = db.homework.filter(x => x.subject === id && !x.done);
+  const openHwList = db.homework.filter(x => x.subject === id && !x.done && !isPend(x));
+  const pendSub = pendingExams().filter(x => x.subject === id);
+  if (pendSub.length) h += `<div class="sec">Noch zu schreiben · Datum offen</div><div class="stack">${pendSub.map(pendItem).join('')}</div>`;
   if (openHwList.length) h += `<div class="sec">Offene Aufgaben</div><div class="stack">${openHwList.map(hwItem).join('')}</div>`;
   if (window.kkSummaryHTML) h += kkSummaryHTML(id);   // Lernkarten des Fachs
   h += `<div class="sec">Dateien hinzufügen</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" data-a="attFile" data-v="subject:${id}:${id}">Datei / PDF anhängen</button><button class="btn ghost" data-a="attScan" data-v="subject:${id}:${id}">Foto oder Scan</button></div>`;
@@ -2570,7 +2618,7 @@ function render() {
     // Lernzeit/Ablage gehören nicht in den Schalter – dort ist keiner gewählt
     sn.innerHTML = opts.map(([k, l]) => {
       let badge = '';
-      if (k === 'offen') { const n = db.homework.filter(h => !h.done).length; if (n) badge = ` · ${n}`; }
+      if (k === 'offen') { const n = db.homework.filter(h => !h.done && !isPend(h)).length; if (n) badge = ` · ${n}`; }
       if (k === 'lernzeit' && local.timer) badge = ' ⏱';
       const isOn = v === 'lehrgang' ? k === 'lehrgang' : ui[key] === k;
       return `<button class="chip sm${isOn ? ' on' : ''}" data-a="sub" data-v="${key}:${k}">${l}${badge}</button>`;
@@ -2648,7 +2696,13 @@ document.addEventListener('click', e => {
     case 'allyears': ui.allYears = !ui.allYears; render(); break;
     // Aufgaben
     case 'newHw': sheetReturn = null; openHw(null); break;
-    case 'hwedit': { const h = db.homework.find(x => x.id === v); if (h) { sheetReturn = null; openHw(h); } break; }
+    case 'hwedit': { const h = db.homework.find(x => x.id === v); if (h) { sheetReturn = null; isPend(h) ? openPending(h) : openHw(h); } break; }
+    // Prüfungen ohne Datum
+    case 'pendNew': sheetReturn = null; openForm(null, null, null, true); break;
+    case 'pendOpen': { const h = db.homework.find(x => x.id === v); if (h) { sheetReturn = null; openPending(h); } break; }
+    case 'pendDate': { const h = db.homework.find(x => x.id === v); if (h) { sheetReturn = null; openPending(h, true); } break; }
+    case 'pendDone': { const h = db.homework.find(x => x.id === v); if (h) { h.done = true; upsert('homework', h); save(); render(); toast('Aus der Liste genommen ✓', 'Rückgängig', () => { h.done = false; upsert('homework', h); save(); render(); }); } break; }
+    case 'pendDel': { const x = f && f._pendingId && removeItem('homework', f._pendingId); save(); sheetReturn = null; closeSheet(); render(); if (x) toast('Vormerkung gelöscht', 'Rückgängig', () => { upsert('homework', x); save(); render(); }); break; }
     case 'hwdone': toggleHw(v); if (sheetOpen && sheetMode?.startsWith('subject:')) openSubject(sheetMode.slice(8)); break;
     case 'hsubj': f.subject = v; f._manualSubj = true; $('#ff').innerHTML = hwFieldsHTML(); break;
     case 'hkind': f.kind = v; $('#ff').innerHTML = hwFieldsHTML(); break;
@@ -2820,6 +2874,7 @@ document.addEventListener('input', e => {
     case 'qa': {
       const r = parseQuick(el.value);
       ['type', 'subject', 'date', 'time'].forEach(x => { if (r[x]) f[x] = r[x]; });
+      if (r.date) f.nodate = false;
       if (r.title) { f.title = r.title; f._qaTitle = r.title; } else if (f._qaTitle && f.title === f._qaTitle) f.title = '';
       renderQaPreview(r); renderFormFields(); return;
     }
@@ -2893,6 +2948,7 @@ document.addEventListener('change', e => {
   if (k === 'abon') { setSetting('ab', { ...db.settings.ab, on: el.checked }); save(); ui.ttWeek = null; openPeriods(); return; }
   if (!f || !k) return;
   if (k === 'multi') { f.end = el.checked ? addDays(f.date, 1) : ''; renderFormFields(); }
+  else if (k === 'nodate') { f.nodate = el.checked; if (!el.checked && !f.date) f.date = todayStr(); renderFormFields(); }
   else if (k === 'done') f.done = el.checked;
   else if (k === 'tdouble') f._double = el.checked;
   else if (k === 'amulti') { f.end = el.checked ? addDays(f.date, 1) : ''; $('#ff').innerHTML = absFieldsHTML(); }

@@ -5,6 +5,14 @@ So geht nichts verloren, wenn ein Chat voll ist.
 
 ---
 
+## Schule 3.2.0 · Planer für Ubuntu 1.1.3 – Prüfungen ohne Datum vormerken
+- Wunsch: Prüfungen planen, deren Datum noch nicht feststeht („das muss ich noch schreiben, aber noch kein genaues Datum“).
+- Prüfungsformular: bei SA/KA/Ex/Test/Referat Schalter „Datum steht noch nicht fest“ → Datum, Uhrzeit, Lernbeginn fallen weg, Knopf „Vormerken“. Im Reiter Prüfungen „+ Prüfung ohne Datum vormerken“.
+- Anzeige „Noch zu schreiben · Datum offen“ im Reiter Prüfungen, auf Heute (Spalte Prüfungen) und beim Fach. Karte mit „📅 Datum eintragen“ (öffnet das Formular mit Fach, Art, Lernstoff – Speichern macht daraus eine normale Prüfung mit Countdown/Lernplan, die Vormerkung verschwindet), „▶ Lernzeit“ und Haken „geschrieben“. Eine eingetragene Prüfung kann über den Schalter wieder „Datum offen“ werden (verschoben/abgesagt).
+- Datenformat abwärtskompatibel: Vormerkung = offene Aufgabe in `homework` mit `kind: 'sonst'`, `pending: <Prüfungsart>`, ohne `due`. Ältere Geräte und der Cloud-Abgleich behalten sie (dort als „Sonstiges“ ohne Datum); neue Fassung zeigt sie nicht bei den Hausaufgaben.
+- Fehler beim Test: Überschrift „Noch zu schreiben“ stand auch bei leerer Liste. Lösung: Überschrift nur mit Einträgen, sonst nur „+ vormerken“.
+- Tests: neu `pruefung-offen.js` (412, 1280, 1366, 1920 px: vormerken, Anzeige, nicht bei Aufgaben, Datum eintragen, verschieben, abhaken, Schnelleingabe).
+
 ## Bibel 2.1.0 · Planer 6.3.2 · Planer für Ubuntu 1.1.2 – katholische Bibel (Grünewald)
 - Wunsch: Bibel-App wie eine katholische Bibel, nicht „Jehova“, sondern der katholische Gottesname; die Übersetzung, die dem Original auf katholische Weise am nächsten kommt; Fortschritt und App sonst unverändert.
 - Wahl: Einheitsübersetzung ist urheberrechtlich geschützt (nicht einbaubar). Genommen: **Grünewald-Bibel** (Paul Riessler/Rupert Storr, Matthias-Grünewald-Verlag, mit Imprimatur) – katholisch, aus den Ursprachen (Hebräisch/Griechisch) übersetzt, alle 73 Bücher, katholische Verszählung (Joel 4, Mal 3, Dan 14, Est 16 Kapitel), Gottesname „der Herr“ (kein Jahwe/Jehova). Quelle: github.com/bibel/Gruenewald (Volksbibel-2000-Fassung der Ausgabe 1959), dort und bei CrossWire als frei verteilt geführt. Hinweis: Storr starb 1957 – nach deutschem Recht endet der Schutz erst 2028; bei Einwand wird auf Allioli (gemeinfrei, aus der Vulgata) gewechselt.
